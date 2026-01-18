@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vocabulary Mastery Lab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pastel-rainbow: linear-gradient(120deg,#ffd6e0,#ffe5b4,#fff7ae,#d9fdd3,#d6f4ff,#e0dcff,#f3d9ff);
+      --vivid-rainbow: linear-gradient(120deg,#ff4d6d,#ff9f1c,#ffe66d,#6ede8a,#4dabf7,#9775fa,#f06595);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0; padding: 20px; display: flex; gap: 24px;
+      background: var(--pastel-rainbow);
+      background-size: 600% 600%; animation: pastelMove 30s ease infinite;
+    }
+    body.streak { background: var(--vivid-rainbow); animation-duration: 15s; }
+    @keyframes pastelMove { 0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%} }
+
+    h1 { text-align:center; margin-bottom:10px; font-weight:800;
+      background: var(--pastel-rainbow); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      animation: pastelMove 15s ease infinite; }
+    body.streak h1 { background: var(--vivid-rainbow); animation-duration: 8s; }
+
+    .main { flex:3; }
+    .sidebar { flex:1; padding:22px; border-radius:22px; background:var(--pastel-rainbow);
+      animation:pastelMove 25s ease infinite; border:3px solid rgba(255,255,255,.8);
+      box-shadow:0 12px 30px rgba(0,0,0,.12); }
+    body.streak .sidebar { background:var(--vivid-rainbow); animation-duration:15s; }
+
+    .card { max-width:720px; margin:0 auto; padding:36px; border-radius:28px;
+      background:var(--pastel-rainbow); animation:pastelMove 22s ease infinite;
+      border:4px solid rgba(255,255,255,.9); box-shadow:0 18px 40px rgba(0,0,0,.14); text-align:center; }
+    body.streak .card { background:var(--vivid-rainbow); animation-duration:12s; }
+
+    .prompt,.explanation,.stat,ul,.mode-label {
+      background:rgba(255,255,255,.95); border:2px solid rgba(0,0,0,.1); border-radius:16px; color:#1f2937;
+    }
+    .prompt { font-size:22px; font-weight:700; padding:16px; margin-bottom:22px; }
+    .mode-label { font-size:12px; font-weight:800; letter-spacing:.15em; padding:6px 14px; margin-bottom:14px; display:inline-block; }
+
+    .options { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; }
+    .option { padding:18px; border-radius:20px; cursor:pointer; font-weight:600;
+      background:var(--pastel-rainbow); animation:pastelMove 18s ease infinite;
+      border:3px solid rgba(255,255,255,.95); box-shadow:0 10px 25px rgba(0,0,0,.12);
+      transition:.15s; }
+    body.streak .option { background:var(--vivid-rainbow); animation-duration:8s; }
+    .option:hover { transform:translateY(-3px); box-shadow:0 14px 35px rgba(0,0,0,.16); }
+    .correct{outline:4px solid #22c55e;} .incorrect{outline:4px solid #ef4444;}
+
+    input[type=text]{ width:85%; padding:16px; font-size:18px; border-radius:18px;
+      border:3px solid rgba(255,255,255,.95); background:var(--pastel-rainbow);
+      animation:pastelMove 18s ease infinite; font-weight:600; }
+    body.streak input[type=text]{ background:var(--vivid-rainbow); animation-duration:8s; }
+
+    .difficulty button{
+      margin:4px; padding:8px 14px; border-radius:999px; border:2px solid rgba(0,0,0,.2);
+      background:rgba(255,255,255,.9); cursor:pointer; font-weight:600;
+    }
+    .difficulty button.active{ background:#c7d2fe; }
+  </style>
+</head>
+<body>
+
+<div class="main">
+  <h1>🌸 Vocabulary Mastery Lab 🌸</h1>
+  <div class="card">
+    <div class="mode-label" id="modeLabel"></div>
+    <div class="prompt" id="prompt"></div>
+    <div class="options" id="options"></div>
+    <div id="explanation" class="explanation"></div>
+  </div>
+</div>
+
+<div class="sidebar">
+  <h3>Difficulty</h3>
+  <div class="difficulty">
+    <button onclick="setDifficulty('easy')" class="active" id="easy">Easy</button>
+    <button onclick="setDifficulty('medium')" id="medium">Medium</button>
+    <button onclick="setDifficulty('hard')" id="hard">Hard</button>
+  </div>
+
+  <h3>Progress</h3>
+  <div class="stat">Answered: <span id="answered">0</span></div><br>
+  <div class="stat">Correct: <span id="correct">0</span></div><br>
+  <div class="stat">Accuracy: <span id="accuracy">0%</span></div>
+
+  <h4>Problem Words</h4>
+  <ul id="problemWords"></ul>
+</div>
+
+<script>
+const vocab=[
+ {word:"Abet",def:"Encourage or assist someone to do something wrong",sentence:"He was accused of helping _____ the crime."},
+ {word:"Abstruse",def:"Difficult to understand; obscure",sentence:"The professor's lecture was so _____ that students were confused."},
+ {word:"Anachronistic",def:"Out of place in time",sentence:"A knight using a smartphone would be _____."},
+ {word:"Banal",def:"Lacking originality; boring",sentence:"The movie's plot was predictable and _____."},
+ {word:"Capricious",def:"Impulsive or unpredictable",sentence:"Her _____ mood changes surprised everyone."},
+ {word:"Mendacious",def:"Dishonest; lying",sentence:"The witness was clearly being _____."},
+ {word:"Obfuscate",def:"Make something unclear",sentence:"He tried to _____ the truth with a long story."},
+ {word:"Placate",def:"Calm or soothe anger",sentence:"She tried to _____ her parents after the argument."},
+ {word:"Quixotic",def:"Idealistic but impractical",sentence:"His plan to fix everything overnight was _____."},
+ {word:"Truculent",def:"Aggressively hostile",sentence:"The _____ dog growled at everyone."}
+];
+
+const allModes=[
+ {key:'mc-word',label:'Definition → Word'},
+ {key:'mc-def',label:'Word → Definition'},
+ {key:'fill',label:'Fill in the Blank'},
+ {key:'type',label:'Type the Word'}
+];
+
+let difficulty='easy';
+let modes=[...allModes.slice(0,2)];
+let modeIndex=0,current,answered=0,correctCount=0,streak=0,mistakes={};
+
+function setDifficulty(level){
+ difficulty=level;
+ document.querySelectorAll('.difficulty button').forEach(b=>b.classList.remove('active'));
+ document.getElementById(level).classList.add('active');
+ if(level==='easy') modes=[allModes[0],allModes[1]];
+ if(level==='medium') modes=[allModes[0],allModes[1],allModes[2]];
+ if(level==='hard') modes=[...allModes];
+ modeIndex=0;
+ nextQuestion();
+}
+
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+
+function nextQuestion(){
+ options.innerHTML=''; explanation.textContent='';
+ current=vocab[Math.floor(Math.random()*vocab.length)];
+ const mode=modes[modeIndex]; modeLabel.textContent=mode.label;
+ if(mode.key==='mc-word'){prompt.textContent=current.def; mc(current.word,true)}
+ else if(mode.key==='mc-def'){prompt.textContent=current.word; mc(current.def,false)}
+ else if(mode.key==='fill'){prompt.textContent=current.sentence; typed()}
+ else {prompt.textContent=current.def; typed()}
+ modeIndex=(modeIndex+1)%modes.length;
+}
+
+function mc(correct,useWords){
+ let pool=vocab.map(v=>useWords?v.word:v.def);
+ let choices=shuffle([correct,...shuffle(pool.filter(v=>v!==correct)).slice(0,3)]);
+ choices.forEach(c=>{let d=document.createElement('div');d.className='option';d.textContent=c;
+ d.onclick=()=>answer(d,c===correct); options.appendChild(d);});}
+
+function typed(){let i=document.createElement('input');i.type='text';i.placeholder='Type and press Enter';
+ i.onkeydown=e=>{if(e.key==='Enter')answer(null,i.value.trim().toLowerCase()===current.word.toLowerCase())};
+ options.appendChild(i);i.focus();}
+
+function answer(el,ok){answered++; const ex=explanation;
+ if(ok){correctCount++; streak++; el&&el.classList.add('correct'); ex.textContent=`✅ Correct! ${current.word}: ${current.def}`}
+ else{streak=0; el&&el.classList.add('incorrect'); mistakes[current.word]=(mistakes[current.word]||0)+1;
+ ex.innerHTML=`❌ Incorrect.<br><b>${current.word}</b> means: ${current.def}`}
+ document.body.classList.toggle('streak',streak>=3); update(); setTimeout(nextQuestion,2200)}
+
+function update(){answeredEl.textContent=answered; correctEl.textContent=correctCount;
+ accuracy.textContent=Math.round(correctCount/answered*100)+'%';
+ problemWords.innerHTML=''; Object.entries(mistakes).sort((a,b)=>b[1]-a[1])
+ .forEach(([w,c])=>{let li=document.createElement('li');li.textContent=`${w} (${c})`;problemWords.appendChild(li)})}
+
+const prompt=document.getElementById('prompt'),options=document.getElementById('options'),explanation=document.getElementById('explanation');
+const answeredEl=document.getElementById('answered'),correctEl=document.getElementById('correct');
+nextQuestion();
+</script>
+</body>
+</html>
